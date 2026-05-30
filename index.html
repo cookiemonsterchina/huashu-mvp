@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>话术急救包 — AI嘴替神器</title>
+<meta name="description" content="职场、家庭、社交、维权场景的高情商回复生成器，一键生成，开口即用。">
+<meta property="og:title" content="话术急救包 — AI嘴替神器">
+<meta property="og:description" content="职场、家庭、社交、维权场景的高情商回复生成器，一键生成，开口即用。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#C0392B">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--red:#C0392B;--red-light:#f9efee;--ink:#1a1208;--ink2:#4a3f35;--ink3:#8a7e75;--paper:#faf8f4;--paper2:#f2ede5;--gold:#b8972a;--gold-light:#f7f0dc;--border:#ddd5c8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);font-family:'Noto Sans SC',sans-serif;color:var(--ink);min-height:100vh}
+.header{background:var(--ink);padding:1.4rem 1.25rem 1.1rem;text-align:center;position:relative;overflow:hidden}
+.header::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--red),var(--gold),var(--red))}
+.header-badge{display:inline-block;background:var(--red);color:#fff;font-size:10px;letter-spacing:.15em;padding:3px 10px;border-radius:2px;margin-bottom:.5rem}
+.header h1{font-family:'Noto Serif SC',serif;font-size:1.5rem;font-weight:700;color:#fff;letter-spacing:.05em;line-height:1.3}
+.header p{color:#999;font-size:11px;margin-top:.35rem;letter-spacing:.04em}
+.tabs{display:flex;background:var(--ink);padding:0 .75rem .75rem;gap:6px;overflow-x:auto}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1;min-width:70px;padding:.5rem .4rem;border-radius:6px;font-size:12px;font-weight:500;border:1px solid #444;background:transparent;color:#999;cursor:pointer;transition:all .2s;letter-spacing:.02em;white-space:nowrap}
+.tab.active{background:var(--red);color:#fff;border-color:var(--red)}
+.panel{display:none;padding:1.1rem}
+.panel.active{display:block}
+.scene-label{font-size:11px;color:var(--ink3);letter-spacing:.08em;margin-bottom:.55rem;font-weight:500;text-transform:uppercase}
+.scene-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-bottom:1.1rem}
+.scene-btn{background:var(--paper2);border:1px solid var(--border);border-radius:8px;padding:.6rem .7rem;font-size:12.5px;color:var(--ink2);cursor:pointer;text-align:left;transition:all .15s;line-height:1.4;font-family:'Noto Sans SC',sans-serif}
+.scene-btn:hover,.scene-btn.selected{border-color:var(--red);background:var(--red-light);color:var(--red)}
+.scene-btn .icon{font-size:15px;display:block;margin-bottom:2px}
+.input-label{font-size:11px;color:var(--ink3);letter-spacing:.08em;margin-bottom:.45rem;font-weight:500}
+textarea{width:100%;border:1px solid var(--border);border-radius:8px;padding:.7rem;font-size:13.5px;font-family:'Noto Sans SC',sans-serif;color:var(--ink);background:#fff;resize:none;line-height:1.6;outline:none;transition:border-color .15s;height:85px}
+textarea:focus{border-color:var(--red)}
+textarea::placeholder{color:#bbb}
+.tone-row{display:flex;gap:6px;margin:.65rem 0 .9rem;flex-wrap:wrap}
+.tone-btn{padding:.28rem .65rem;border-radius:20px;border:1px solid var(--border);font-size:12px;color:var(--ink2);background:var(--paper2);cursor:pointer;transition:all .15s;font-family:'Noto Sans SC',sans-serif}
+.tone-btn.selected{background:var(--gold-light);border-color:var(--gold);color:#7a5c10}
+.gen-btn{width:100%;background:var(--red);color:#fff;border:none;border-radius:8px;padding:.8rem;font-size:14.5px;font-weight:500;cursor:pointer;font-family:'Noto Serif SC',serif;letter-spacing:.08em;transition:opacity .15s,transform .1s}
+.gen-btn:active{transform:scale(.98);opacity:.9}
+.gen-btn:disabled{opacity:.6;cursor:not-allowed}
+.loading{display:none;text-align:center;padding:1.75rem;color:var(--ink3);font-size:13px}
+.loading.show{display:block}
+.dot-anim::after{content:'';animation:dots 1.2s infinite}
+@keyframes dots{0%,100%{content:''}33%{content:'.'}66%{content:'..'}100%{content:'...'}}
+.result-box{display:none;margin-top:1.1rem;background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.result-box.show{display:block}
+.result-header{background:var(--paper2);padding:.55rem 1rem;font-size:11px;color:var(--ink3);letter-spacing:.08em;font-weight:500;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.result-tag{background:var(--red);color:#fff;font-size:10px;padding:2px 8px;border-radius:3px}
+.result-content{padding:1rem;font-size:13.5px;line-height:1.85;color:var(--ink);white-space:pre-wrap;min-height:60px}
+.result-actions{padding:.7rem 1rem;border-top:1px solid var(--border);display:flex;gap:8px}
+.action-btn{flex:1;padding:.48rem;border-radius:6px;border:1px solid var(--border);background:var(--paper2);font-size:12px;color:var(--ink2);cursor:pointer;font-family:'Noto Sans SC',sans-serif;transition:all .15s}
+.action-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-light)}
+.action-btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.action-btn.primary:hover{opacity:.85}
+.divider{border:none;border-top:1px dashed var(--border);margin:1.1rem 0}
+.examples-title{font-size:11px;color:var(--ink3);letter-spacing:.08em;margin-bottom:.55rem;font-weight:500}
+.example-chip{display:inline-block;background:var(--paper2);border:1px solid var(--border);border-radius:20px;padding:.28rem .75rem;font-size:12px;color:var(--ink2);cursor:pointer;margin:0 4px 6px 0;transition:all .15s}
+.example-chip:hover{border-color:var(--red);color:var(--red);background:var(--red-light)}
+.error-msg{color:var(--red);font-size:12px;margin-top:.45rem;display:none}
+.error-msg.show{display:block}
+.footer{text-align:center;padding:1.25rem 1rem 2rem;font-size:11px;color:var(--ink3);line-height:1.8;letter-spacing:.03em}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">AI 话术急救包</div>
+  <h1>嘴替神器 · 高情商回复</h1>
+  <p>职场 · 家庭 · 社交 · 维权 — 一键生成，开口即用</p>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('work')">💼 职场嘴替</button>
+  <button class="tab" onclick="switchTab('marriage')">🏠 催婚急救</button>
+  <button class="tab" onclick="switchTab('social')">💬 社交回怼</button>
+  <button class="tab" onclick="switchTab('rights')">⚖️ 生活维权</button>
+</div>
+
+<!-- 职场嘴替 -->
+<div class="panel active" id="panel-work">
+  <div class="scene-label">选择场景</div>
+  <div class="scene-grid">
+    <button class="scene-btn" onclick="selectScene(this,'work','被要求无偿加班')"><span class="icon">⏰</span>被要求无偿加班</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','被领导PUA画大饼')"><span class="icon">🥧</span>被领导PUA画大饼</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','想开口要求涨薪')"><span class="icon">💰</span>想开口要求涨薪</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','甲方提无理要求')"><span class="icon">😤</span>甲方提无理要求</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','同事甩锅给我背')"><span class="icon">🪣</span>同事甩锅给我背</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','被要求自费培训')"><span class="icon">📚</span>被要求自费培训</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','想提离职被挽留刁难')"><span class="icon">🚪</span>提离职被刁难挽留</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','试用期被拖延转正')"><span class="icon">📅</span>试用期被拖延转正</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','被安排做职责外的工作')"><span class="icon">📋</span>被安排职责外工作</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','开会被点名批评当众出丑')"><span class="icon">🎤</span>开会被当众批评</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','功劳被领导抢走占为己有')"><span class="icon">🏆</span>功劳被领导独吞</button>
+    <button class="scene-btn" onclick="selectScene(this,'work','被要求降薪或接受不合理条款')"><span class="icon">📉</span>被要求接受降薪</button>
+  </div>
+  <div class="input-label">描述具体情况（选填，越详细越准确）</div>
+  <textarea id="work-input" placeholder="例：领导说项目紧急要求周末来加班，说这是对公司的贡献，不计加班费……"></textarea>
+  <div class="scene-label" style="margin-top:.65rem">回复风格</div>
+  <div class="tone-row">
+    <button class="tone-btn selected" onclick="selectTone(this,'work')">有理有节</button>
+    <button class="tone-btn" onclick="selectTone(this,'work')">绵里藏针</button>
+    <button class="tone-btn" onclick="selectTone(this,'work')">温和拒绝</button>
+    <button class="tone-btn" onclick="selectTone(this,'work')">强硬维权</button>
+    <button class="tone-btn" onclick="selectTone(this,'work')">书面正式</button>
+  </div>
+  <button class="gen-btn" id="work-btn" onclick="generate('work')">⚡ 生成我的嘴替话术</button>
+  <div class="error-msg" id="work-error"></div>
+  <div class="loading" id="work-loading"><span class="dot-anim">正在为你调配最强话术</span></div>
+  <div class="result-box" id="work-result">
+    <div class="result-header"><span>AI 嘴替回复</span><span class="result-tag">职场版</span></div>
+    <div class="result-content" id="work-result-text"></div>
+    <div class="result-actions">
+      <button class="action-btn" onclick="regenerate('work')">🔄 换一版</button>
+      <button class="action-btn primary" onclick="copyResult('work')">📋 复制话术</button>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="examples-title">快速示例（点击填入）</div>
+  <span class="example-chip" onclick="fillExample('work','领导让我周末来加班说是临时紧急任务，但这已经是本月第三次了')">周末被叫加班</span>
+  <span class="example-chip" onclick="fillExample('work','绩效考核被打C，但我的工作量比A的同事还多，领导解释不清楚')">绩效打分不公</span>
+  <span class="example-chip" onclick="fillExample('work','领导说让我负责新项目但薪资不变，说是给我锻炼机会')">画饼不给钱</span>
+  <span class="example-chip" onclick="fillExample('work','我提了离职，HR说我要提前两个月，但合同上写的是一个月')">离职被刁难</span>
+  <span class="example-chip" onclick="fillExample('work','我做的方案领导在向上汇报时完全没提到我的名字')">功劳被抢</span>
+</div>
+
+<!-- 催婚急救 -->
+<div class="panel" id="panel-marriage">
+  <div class="scene-label">选择催促类型</div>
+  <div class="scene-grid">
+    <button class="scene-btn" onclick="selectScene(this,'marriage','父母催婚催恋爱')"><span class="icon">👨‍👩‍👧</span>父母催婚催恋爱</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','七大姑八大姨逢节必催')"><span class="icon">👵</span>亲戚逢节必催</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','结婚后被催生孩子')"><span class="icon">👶</span>结婚后被催生娃</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被拿去和别人比较')"><span class="icon">🥇</span>被拿别人做比较</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被强行安排相亲')"><span class="icon">💑</span>被强行安排相亲</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被贴剩男剩女标签')"><span class="icon">⏳</span>被贴"剩男剩女"标签</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被质问工资收入')"><span class="icon">💵</span>被追问工资收入</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被催买房买车')"><span class="icon">🏠</span>被催买房买车</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','婆媳矛盾被夹在中间')"><span class="icon">😰</span>婆媳矛盾被夹中间</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被干涉育儿方式')"><span class="icon">🍼</span>被干涉育儿方式</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','过年回家被问东问西')"><span class="icon">🧧</span>过年被亲戚盘问</button>
+    <button class="scene-btn" onclick="selectScene(this,'marriage','被家人反对自己的伴侣')"><span class="icon">💔</span>家人反对我的伴侣</button>
+  </div>
+  <div class="input-label">描述具体情况（选填）</div>
+  <textarea id="marriage-input" placeholder="例：每次回家妈妈都说隔壁王阿姨的女儿已经生二胎了，问我什么时候带男朋友回来……"></textarea>
+  <div class="scene-label" style="margin-top:.65rem">回复风格</div>
+  <div class="tone-row">
+    <button class="tone-btn selected" onclick="selectTone(this,'marriage')">温柔边界</button>
+    <button class="tone-btn" onclick="selectTone(this,'marriage')">幽默化解</button>
+    <button class="tone-btn" onclick="selectTone(this,'marriage')">反问破局</button>
+    <button class="tone-btn" onclick="selectTone(this,'marriage')">直接表态</button>
+    <button class="tone-btn" onclick="selectTone(this,'marriage')">转移话题</button>
+  </div>
+  <button class="gen-btn" id="marriage-btn" onclick="generate('marriage')">⚡ 生成急救话术</button>
+  <div class="error-msg" id="marriage-error"></div>
+  <div class="loading" id="marriage-loading"><span class="dot-anim">正在为你调配最强话术</span></div>
+  <div class="result-box" id="marriage-result">
+    <div class="result-header"><span>AI 急救话术</span><span class="result-tag">家庭版</span></div>
+    <div class="result-content" id="marriage-result-text"></div>
+    <div class="result-actions">
+      <button class="action-btn" onclick="regenerate('marriage')">🔄 换一版</button>
+      <button class="action-btn primary" onclick="copyResult('marriage')">📋 复制话术</button>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="examples-title">快速示例（点击填入）</div>
+  <span class="example-chip" onclick="fillExample('marriage','春节回家七大姑八大姨轮番问有没有对象，说再不找就老了')">春节被围攻</span>
+  <span class="example-chip" onclick="fillExample('marriage','妈妈私下帮我报了相亲没告诉我，直接叫我周末去见面')">被偷偷安排相亲</span>
+  <span class="example-chip" onclick="fillExample('marriage','婆婆坚持要我生二胎，说不生是对家族不负责任')">被催生二胎</span>
+  <span class="example-chip" onclick="fillExample('marriage','家人觉得我男朋友家境不好，反复劝我分手找个更好的')">家人反对对象</span>
+  <span class="example-chip" onclick="fillExample('marriage','亲戚问我一个月挣多少钱，还拿我和表哥表姐比较')">被追问收入</span>
+</div>
+
+<!-- 社交回怼 -->
+<div class="panel" id="panel-social">
+  <div class="scene-label">选择场景</div>
+  <div class="scene-grid">
+    <button class="scene-btn" onclick="selectScene(this,'social','朋友圈被阴阳怪气评论')"><span class="icon">📱</span>朋友圈被阴阳评论</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被朋友借钱不还还装没事')"><span class="icon">💸</span>借钱不还装没事</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被说读书无用或学历低')"><span class="icon">🎓</span>被嘲学历或读书无用</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被说身材胖或外貌差')"><span class="icon">🪞</span>被评价身材外貌</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被朋友或闺蜜背刺')"><span class="icon">🗡️</span>被朋友背刺出卖</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被人占便宜后假装无辜')"><span class="icon">😇</span>被占便宜还装无辜</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被说工作不好没出息')"><span class="icon">📊</span>被说没出息不上进</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被人在群里针对或孤立')"><span class="icon">👥</span>群里被针对孤立</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被强行推销或拉入传销')"><span class="icon">🚫</span>被强行推销拉人头</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被前任纠缠或发疯文学')"><span class="icon">💌</span>被前任纠缠骚扰</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','被人PUA或控制')"><span class="icon">🧠</span>被PUA情感操控</button>
+    <button class="scene-btn" onclick="selectScene(this,'social','想优雅拒绝不想去的聚会')"><span class="icon">🍽️</span>想优雅拒绝聚会</button>
+  </div>
+  <div class="input-label">描述具体情况（选填）</div>
+  <textarea id="social-input" placeholder="例：我在朋友圈发了张旅游照，有个不太熟的朋友评论"有钱有闲哦，某些人真好命"……"></textarea>
+  <div class="scene-label" style="margin-top:.65rem">回复风格</div>
+  <div class="tone-row">
+    <button class="tone-btn selected" onclick="selectTone(this,'social')">优雅反击</button>
+    <button class="tone-btn" onclick="selectTone(this,'social')">幽默怼回</button>
+    <button class="tone-btn" onclick="selectTone(this,'social')">冷静降温</button>
+    <button class="tone-btn" onclick="selectTone(this,'social')">强势划界</button>
+    <button class="tone-btn" onclick="selectTone(this,'social')">云淡风轻</button>
+  </div>
+  <button class="gen-btn" id="social-btn" onclick="generate('social')">⚡ 生成我的神回复</button>
+  <div class="error-msg" id="social-error"></div>
+  <div class="loading" id="social-loading"><span class="dot-anim">正在为你调配最强话术</span></div>
+  <div class="result-box" id="social-result">
+    <div class="result-header"><span>AI 神回复</span><span class="result-tag">社交版</span></div>
+    <div class="result-content" id="social-result-text"></div>
+    <div class="result-actions">
+      <button class="action-btn" onclick="regenerate('social')">🔄 换一版</button>
+      <button class="action-btn primary" onclick="copyResult('social')">📋 复制话术</button>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="examples-title">快速示例（点击填入）</div>
+  <span class="example-chip" onclick="fillExample('social','朋友圈晒了升职消息，有人评论说运气好，言下之意是我靠关系')">升职被说靠关系</span>
+  <span class="example-chip" onclick="fillExample('social','借出去三个月的钱，对方每次问都说最近手头紧，但朋友圈在晒旅游')">催要借款</span>
+  <span class="example-chip" onclick="fillExample('social','闺蜜把我的秘密告诉了别人，现在还假装什么都没发生')">被闺蜜背刺</span>
+  <span class="example-chip" onclick="fillExample('social','同学聚会有人说我现在做的工作不如他，当着大家面炫耀')">聚会被炫耀碾压</span>
+</div>
+
+<!-- 生活维权 -->
+<div class="panel" id="panel-rights">
+  <div class="scene-label">选择场景</div>
+  <div class="scene-grid">
+    <button class="scene-btn" onclick="selectScene(this,'rights','网购商品与描述不符要退款')"><span class="icon">📦</span>网购货不对板要退款</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','外卖或餐厅食品有问题')"><span class="icon">🍱</span>外卖/餐厅食品有问题</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','房东无故扣押押金')"><span class="icon">🔑</span>房东无故扣押押金</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','装修公司偷工减料或烂尾')"><span class="icon">🔨</span>装修烂尾偷工减料</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','被强制消费或捆绑销售')"><span class="icon">💳</span>被强制消费捆绑销售</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','健身房或机构关门跑路')"><span class="icon">🏃</span>预付卡机构跑路</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','快递丢失或破损')"><span class="icon">📮</span>快递丢失或破损</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','4S店或维修店乱收费')"><span class="icon">🚗</span>汽修店乱收费</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','医美或美容院消费纠纷')"><span class="icon">💆</span>医美/美容消费纠纷</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','被骚扰电话或诈骗骚扰')"><span class="icon">📞</span>骚扰电话投诉</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','物业乱收费或服务差')"><span class="icon">🏢</span>物业乱收费服务差</button>
+    <button class="scene-btn" onclick="selectScene(this,'rights','旅游景区或酒店宰客')"><span class="icon">✈️</span>旅游景区酒店宰客</button>
+  </div>
+  <div class="input-label">描述具体情况（越详细越好，包括金额）</div>
+  <textarea id="rights-input" placeholder="例：在某平台买了一件衣服，收到货颜色完全不对，客服让我自费退货，还说这是色差不算质量问题……"></textarea>
+  <div class="scene-label" style="margin-top:.65rem">维权方式</div>
+  <div class="tone-row">
+    <button class="tone-btn selected" onclick="selectTone(this,'rights')">投诉施压</button>
+    <button class="tone-btn" onclick="selectTone(this,'rights')">据理力争</button>
+    <button class="tone-btn" onclick="selectTone(this,'rights')">法律警告</button>
+    <button class="tone-btn" onclick="selectTone(this,'rights')">协商解决</button>
+    <button class="tone-btn" onclick="selectTone(this,'rights')">升级曝光</button>
+  </div>
+  <button class="gen-btn" id="rights-btn" onclick="generate('rights')">⚡ 生成维权话术</button>
+  <div class="error-msg" id="rights-error"></div>
+  <div class="loading" id="rights-loading"><span class="dot-anim">正在为你调配最强话术</span></div>
+  <div class="result-box" id="rights-result">
+    <div class="result-header"><span>AI 维权话术</span><span class="result-tag">维权版</span></div>
+    <div class="result-content" id="rights-result-text"></div>
+    <div class="result-actions">
+      <button class="action-btn" onclick="regenerate('rights')">🔄 换一版</button>
+      <button class="action-btn primary" onclick="copyResult('rights')">📋 复制话术</button>
+    </div>
+  </div>
+  <hr class="divider">
+  <div class="examples-title">快速示例（点击填入）</div>
+  <span class="example-chip" onclick="fillExample('rights','买了一双鞋，收到货发现鞋底开胶，客服说要先寄回检测才能决定是否退款')">收到问题商品</span>
+  <span class="example-chip" onclick="fillExample('rights','租房押金两个月共4000元，退房时房东说有磨损要扣2000，但合同没写这条')">房东扣押金</span>
+  <span class="example-chip" onclick="fillExample('rights','买的健身年卡还有8个月，健身房突然关门，店家微信也不回')">健身房跑路</span>
+  <span class="example-chip" onclick="fillExample('rights','外卖餐里吃到了异物，联系平台说只赔10元优惠券')">外卖有异物</span>
+</div>
+
+<div class="footer">
+  话术仅供参考，建议根据实际情况适当调整<br>
+  每次生成结果略有不同，可多试几次 · 维权话术不构成法律意见
+</div>
+
+<script>
+const TABS = ['work','marriage','social','rights'];
+const state = {
+  work:{scene:'',tone:'有理有节',lastPrompt:''},
+  marriage:{scene:'',tone:'温柔边界',lastPrompt:''},
+  social:{scene:'',tone:'优雅反击',lastPrompt:''},
+  rights:{scene:'',tone:'投诉施压',lastPrompt:''}
+};
+
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',TABS[i]===tab));
+  TABS.forEach(id=>{
+    document.getElementById('panel-'+id).classList.toggle('active',id===tab);
+  });
+}
+
+function selectScene(btn,tab,scene){
+  btn.closest('.scene-grid').querySelectorAll('.scene-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state[tab].scene=scene;
+}
+
+function selectTone(btn,tab){
+  btn.closest('.tone-row').querySelectorAll('.tone-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  state[tab].tone=btn.textContent;
+}
+
+function fillExample(tab,text){
+  document.getElementById(tab+'-input').value=text;
+  switchTab(tab);
+}
+
+const PROMPTS = {
+  work:(s,extra)=>`你是职场话术专家，帮助打工人用高情商方式应对职场困境。
+场景：${s.scene||'职场困境'}${extra?'\n具体情况：'+extra:''}
+风格：${s.tone}
+生成1段可直接说出口的话术（100-150字），语气自然像真人，不过于正式，有边界感但不失礼貌。直接输出话术，不加任何前缀说明。`,
+  marriage:(s,extra)=>`你是家庭沟通专家，帮助年轻人温和有力地回应家人催婚催育压力。
+场景：${s.scene||'被催婚'}${extra?'\n具体情况：'+extra:''}
+风格：${s.tone}
+生成1段可直接说出口的话术（80-130字），语气自然温和，不伤感情但能表达立场和边界。直接输出话术，不加任何前缀说明。`,
+  social:(s,extra)=>`你是社交话术专家，擅长帮人用高情商方式回应社交中的冒犯、背刺和尴尬场面。
+场景：${s.scene||'社交困境'}${extra?'\n具体情况：'+extra:''}
+风格：${s.tone}
+生成1段可直接回复的话术（80-130字），语气自然，让对方无法反驳又不显得咄咄逼人。直接输出话术，不加任何前缀说明。`,
+  rights:(s,extra)=>`你是消费维权专家，帮助消费者用有效的方式维护自己的合法权益。
+场景：${s.scene||'消费维权'}${extra?'\n具体情况：'+extra:''}
+方式：${s.tone}
+生成1段维权话术（100-160字），语气坚定有力，引用消费者权益相关概念，让对方感受到压力并主动解决问题。直接输出话术，不加任何前缀说明。`
+};
+
+function buildPrompt(tab){
+  const s=state[tab];
+  const extra=document.getElementById(tab+'-input').value.trim();
+  return PROMPTS[tab](s,extra);
+}
+
+async function generate(tab){
+  const s=state[tab];
+  if(!s.scene&&!document.getElementById(tab+'-input').value.trim()){
+    showError(tab,'请先选择一个场景或描述具体情况');return;
+  }
+  const prompt=buildPrompt(tab);
+  s.lastPrompt=prompt;
+  await callAPI(tab,prompt);
+}
+
+async function regenerate(tab){
+  if(!state[tab].lastPrompt)return;
+  await callAPI(tab,state[tab].lastPrompt+'\n\n请换一个完全不同角度的版本，语气和措辞都要有明显变化。');
+}
+
+function showError(tab,msg){
+  const el=document.getElementById(tab+'-error');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+async function callAPI(tab,prompt){
+  const btn=document.getElementById(tab+'-btn');
+  const loading=document.getElementById(tab+'-loading');
+  const resultBox=document.getElementById(tab+'-result');
+  const resultText=document.getElementById(tab+'-result-text');
+  btn.disabled=true;loading.classList.add('show');
+  resultBox.classList.remove('show');
+  document.getElementById(tab+'-error').classList.remove('show');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content?.map(i=>i.text||'').join('')||'';
+    if(!text)throw new Error('empty');
+    resultText.textContent=text;resultBox.classList.add('show');
+    resultBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){
+    showError(tab,'生成失败，请稍后重试');
+  }finally{
+    btn.disabled=false;loading.classList.remove('show');
+  }
+}
+
+function copyResult(tab){
+  const text=document.getElementById(tab+'-result-text').textContent;
+  if(!text)return;
+  const btn=event.target;
+  const orig=btn.textContent;
+  const done=()=>{btn.textContent='✅ 已复制';setTimeout(()=>btn.textContent=orig,1500)};
+  navigator.clipboard.writeText(text).then(done).catch(()=>{
+    const ta=document.createElement('textarea');
+    ta.value=text;document.body.appendChild(ta);ta.select();
+    document.execCommand('copy');document.body.removeChild(ta);done();
+  });
+}
+</script>
+</body>
+</html>
